@@ -44,8 +44,7 @@
   } catch (e) {}
 
 window.ECOSORT_CONFIG = {
-    API_BASE_URL: fromEnv || "http://127.0.0.1:8000",
-    PREDICT_ENDPOINT: "/predict",
+    API_BASE_URL: fromEnv || "https://eco-sort-ai-1-bdll.onrender.com",    PREDICT_ENDPOINT: "/predict",
     HEALTH_ENDPOINT: "/health",
     TOP_K: 5,
     TIMEOUT_MS: 45000,
