@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: ecosort-ai-api
+    runtime: python
+    plan: starter          # TensorFlow needs more RAM than the free tier gives
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: ALLOWED_ORIGINS
+        sync: false        # set this to your published frontend origin
+      - key: APPLY_PREPROCESS_INPUT
+        value: "false"

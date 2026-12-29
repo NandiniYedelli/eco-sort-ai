@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>EcoSort AI — Automated Waste Sorting &amp; Detection</title>
+<meta name="description" content="EcoSort AI classifies waste images into 9 categories with a MobileNetV2 model trained on the RealWaste dataset, and recommends the right disposal route." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="assets/theme.css" />
+</head>
+<body>
+
+<!-- ======================= NAV ======================= -->
+<header id="nav">
+  <div class="wrap flex items-center justify-between h-[74px]">
+    <a href="#home" class="flex items-center gap-2.5 shrink-0">
+      <span class="grid place-items-center w-9 h-9 rounded-xl text-white text-[17px]" style="background:linear-gradient(140deg,var(--forest),#0f6b4e);box-shadow:0 10px 22px -12px rgba(14,59,44,.8)">♻</span>
+      <span class="display text-[18px] font-bold tracking-tight" style="color:var(--forest)">EcoSort <span style="color:var(--emerald)">AI</span></span>
+    </a>
+
+    <nav class="hidden lg:flex items-center gap-8">
+      <a class="navlink" href="#home">Home</a>
+      <a class="navlink" href="#detector">AI Detector</a>
+      <a class="navlink" href="#how">How It Works</a>
+      <a class="navlink" href="#guide">Waste Guide</a>
+      <a class="navlink" href="#technology">Technology</a>
+      <a class="navlink" href="#about">About</a>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a href="#detector" class="btn btn-primary nav-cta !py-[.7rem] !px-[1.15rem] !text-[14px]">Try AI Detector <span class="arrow">→</span></a>
+      <button id="burger" class="burger lg:hidden grid gap-[5px] p-2.5 rounded-xl" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <div id="mobilePanel" class="lg:hidden glass border-t" style="border-color:var(--line)">
+    <div class="wrap py-5 flex flex-col gap-1">
+      <a class="py-2.5 text-[15px] font-medium" href="#home">Home</a>
+      <a class="py-2.5 text-[15px] font-medium" href="#detector">AI Detector</a>
+      <a class="py-2.5 text-[15px] font-medium" href="#how">How It Works</a>
+      <a class="py-2.5 text-[15px] font-medium" href="#guide">Waste Guide</a>
+      <a class="py-2.5 text-[15px] font-medium" href="#technology">Technology</a>
+      <a class="py-2.5 text-[15px] font-medium" href="#about">About</a>
+      <a href="#detector" class="btn btn-primary mt-3 justify-center">Try AI Detector <span class="arrow">→</span></a>
+    </div>
+  </div>
+</header>
+
+<!-- ======================= HERO ======================= -->
+<section id="home" class="relative overflow-hidden pt-[132px] pb-20 md:pt-[164px] md:pb-28">
+  <div class="aurora"><i class="blob blob-a"></i><i class="blob blob-b"></i><i class="blob blob-c"></i></div>
+  <div class="grid-fade"></div>
+  <canvas id="particles"></canvas>
+
+  <div class="wrap relative z-10 grid lg:grid-cols-[1.05fr_.95fr] gap-14 lg:gap-16 items-center">
+    <div>
+      <div data-hero class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass text-[11.5px] font-bold tracking-[.16em] uppercase" style="color:var(--forest)">
+        <span style="color:var(--emerald)">✦</span> AI-Powered Smart Recycling
+      </div>
+
+      <h1 data-hero class="mt-6 text-[42px] sm:text-[56px] lg:text-[68px] font-bold" style="color:var(--ink)">
+        Turn Waste Into<br />the <span style="background:linear-gradient(100deg,var(--forest),var(--emerald));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">Right Choice.</span>
+      </h1>
+
+      <p data-hero class="lede mt-6 text-[17px] sm:text-[19px]">
+        Identify waste instantly with deep learning and discover the right way to dispose of it.
+      </p>
+
+      <div data-hero class="mt-9 flex flex-wrap gap-3.5">
+        <a href="#detector" class="btn btn-primary">Analyze Waste <span class="arrow">→</span></a>
+        <a href="#how" class="btn btn-ghost">Explore How It Works <span class="arrow arrow-down">↓</span></a>
+      </div>
+
+      <div data-hero class="mt-10 flex items-center gap-3 text-[12.5px] font-semibold tracking-[.1em] uppercase" style="color:var(--muted)">
+        <span class="pulse-dot"></span>
+        <span>MobileNetV2 <span style="color:var(--emerald)">•</span> RealWaste Dataset <span style="color:var(--emerald)">•</span> 9 Waste Categories</span>
+      </div>
+    </div>
+
+    <!-- futuristic detection visual -->
+    <div id="heroVisual" class="relative img-reveal">
+      <div class="scanframe shadow-[var(--shadow-lg)]">
+        <img src="assets/images/hero-waste-scan.png" alt="Abstract arrangement of everyday waste items inside an AI scanning frame" />
+        <div class="scanline"></div>
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <div class="absolute inset-0" style="background:linear-gradient(180deg,rgba(14,59,44,0),rgba(14,59,44,.16))"></div>
+
+        <div class="absolute left-5 bottom-5 right-5 flex items-end justify-between gap-3">
+          <div class="glass rounded-2xl px-4 py-3">
+            <div class="text-[10px] font-bold tracking-[.18em] uppercase" style="color:var(--emerald)">AI Analysis</div>
+            <div class="display text-[15px] font-semibold mt-.5" style="color:var(--forest)">Waste Detected</div>
+          </div>
+          <div class="glass rounded-2xl px-4 py-3 text-right">
+            <div class="text-[10px] font-bold tracking-[.18em] uppercase" style="color:var(--muted)">Confidence</div>
+            <div class="display text-[15px] font-semibold" style="color:var(--forest)">— —</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud float-slow" style="top:16px;left:-10px">
+      <div class="hud float-slow" style="top:18px;left:18px">
+  <span class="inline-flex items-center gap-2">
+    <i class="pulse-dot"></i> Model Ready
+  </span>
+</div>
+
+<div class="hud float-slower" style="bottom:18px;left:18px">
+  224 × 224 Input
+</div>
+
+<div class="hud float-slow" style="top:18px;right:18px">
+  9 Classes
+</div>
+
+  </div>
+</section>
+
+<!-- ======================= STATS ======================= -->
+<section class="py-6 md:py-10">
+  <div class="wrap">
+    <div class="card reveal p-8 md:p-10 grid grid-cols-2 lg:grid-cols-4 gap-8 md:gap-6">
+      <div class="text-center lg:border-r" style="border-color:var(--line)">
+        <div class="display text-[34px] md:text-[42px] font-bold tabular-nums" style="color:var(--forest)"><span data-count="4752" data-group>0</span></div>
+        <div class="mt-1 text-[12.5px] font-semibold tracking-[.12em] uppercase" style="color:var(--muted)">RealWaste Images</div>
+      </div>
+      <div class="text-center lg:border-r" style="border-color:var(--line)">
+        <div class="display text-[34px] md:text-[42px] font-bold tabular-nums" style="color:var(--forest)"><span data-count="9">0</span></div>
+        <div class="mt-1 text-[12.5px] font-semibold tracking-[.12em] uppercase" style="color:var(--muted)">Waste Categories</div>
+      </div>
+      <div class="text-center lg:border-r" style="border-color:var(--line)">
+        <div class="display text-[34px] md:text-[42px] font-bold tabular-nums" style="color:var(--emerald)"><span data-count="79.79" data-decimals="2" data-suffix="%">0</span></div>
+        <div class="mt-1 text-[12.5px] font-semibold tracking-[.12em] uppercase" style="color:var(--muted)">Test Accuracy</div>
+      </div>
+      <div class="text-center">
+        <div class="display text-[34px] md:text-[42px] font-bold tabular-nums" style="color:var(--forest)">224 × 224</div>
+        <div class="mt-1 text-[12.5px] font-semibold tracking-[.12em] uppercase" style="color:var(--muted)">Input Resolution</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= DETECTOR ======================= -->
+<section id="detector" class="relative py-24 md:py-32 overflow-hidden">
+  <div class="absolute inset-0 -z-10" style="background:linear-gradient(180deg,transparent,var(--bg-2) 30%,var(--bg-2) 70%,transparent)"></div>
+
+  <div class="wrap">
+    <div class="max-w-2xl reveal">
+      <div class="eyebrow">AI Waste Detector</div>
+      <h2 class="mt-3 text-[34px] md:text-[46px] font-bold" style="color:var(--ink)">See What AI Sees</h2>
+      <p class="lede mt-4">Upload a photo of a waste item and let our deep learning model analyze it.</p>
+    </div>
+
+    <div class="mt-12 grid lg:grid-cols-[1.1fr_.9fr] gap-6 items-start">
+      <!-- LEFT: upload / states -->
+      <div class="card reveal-scale p-5 sm:p-7">
+        <input id="fileInput" type="file" accept="image/jpeg,image/jpg,image/png" class="hidden" />
+        <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+
+        <!-- STATE 1 — EMPTY -->
+        <div id="stateEmpty" class="state active">
+          <div id="dropzone" class="dropzone px-6 py-12 sm:py-16 text-center">
+            <div class="mx-auto w-14 h-14 rounded-2xl grid place-items-center float-slow" style="background:linear-gradient(140deg,rgba(16,185,129,.16),rgba(14,59,44,.08));color:var(--forest)">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            </div>
+            <h3 class="display mt-5 text-[21px] font-semibold" style="color:var(--ink)">Drop your waste image here</h3>
+            <p class="mt-1.5 text-[14.5px]" style="color:var(--muted)">or <button data-pick class="font-semibold underline decoration-dotted underline-offset-4" style="color:var(--emerald)">browse from your device</button></p>
+            <div class="mt-7 flex flex-wrap gap-3 justify-center">
+              <button data-pick class="btn btn-primary">Upload Image</button>
+              <button data-camera class="btn btn-ghost">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M14.5 4h-5L8 6H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3l-1.5-2Z"/><circle cx="12" cy="13" r="3.2"/></svg>
+                Use Camera
+              </button>
+            </div>
+            <p class="mt-6 text-[12.5px] font-semibold tracking-[.1em] uppercase" style="color:var(--muted)">Supported formats — JPG, JPEG, PNG</p>
+          </div>
+        </div>
+
+        <!-- STATE 2 — IMAGE SELECTED -->
+        <div id="stateSelected" class="state">
+          <div class="preview-shell"><img id="previewImg" alt="Selected waste image preview" /></div>
+          <div class="mt-4 flex items-center justify-between gap-3 flex-wrap">
+            <span id="fileMeta" class="text-[13px] font-medium" style="color:var(--muted)"></span>
+            <div class="flex gap-2">
+              <button data-pick class="btn btn-ghost !py-2.5 !px-4 !text-[13.5px]">Change image</button>
+              <button data-remove class="btn btn-ghost !py-2.5 !px-4 !text-[13.5px]">Remove</button>
+            </div>
+          </div>
+          <button id="analyzeBtn" class="btn btn-primary w-full justify-center mt-5 !py-4">Analyze Waste <span class="arrow">→</span></button>
+        </div>
+
+        <!-- STATE 3 — ANALYZING -->
+        <div id="stateAnalyzing" class="state">
+          <div class="preview-shell">
+            <img id="scanImg" alt="Waste image being analyzed" />
+            <div class="scan-overlay"></div>
+            <div class="scanline"></div>
+            <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+          </div>
+          <ul id="stageList" class="stagelist mt-6 space-y-3">
+            <li><i class="tick"></i> Analyzing image…</li>
+            <li><i class="tick"></i> Extracting visual features…</li>
+            <li><i class="tick"></i> Identifying waste category…</li>
+          </ul>
+          <div class="mt-6 flex items-center gap-4">
+            <div class="progress-track flex-1"><div id="progressBar" class="progress-bar"></div></div>
+            <span id="progressPct" class="display text-[13px] font-semibold tabular-nums" style="color:var(--forest)">0%</span>
+          </div>
+        </div>
+
+        <!-- STATE 4 — RESULT -->
+        <div id="stateResult" class="state">
+          <div class="flex items-center gap-2.5 mb-6">
+            <i class="pulse-dot"></i>
+            <span class="text-[11px] font-bold tracking-[.18em] uppercase" style="color:var(--forest)">AI Detection</span>
+            <span class="flex-1 hairline"></span>
+            <span class="text-[11px] font-semibold tracking-[.1em] uppercase" style="color:var(--muted)">MobileNetV2</span>
+          </div>
+          <div class="grid sm:grid-cols-[1fr_auto] gap-6 items-center">
+            <div>
+              <div class="eyebrow">Detected Waste</div>
+              <div id="outCategory" class="display text-[30px] font-bold mt-1.5" style="color:var(--forest)">—</div>
+              <div class="mt-5 eyebrow">Recommended Disposal</div>
+              <div class="mt-2 inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl" style="background:rgba(16,185,129,.10);border:1px solid rgba(16,185,129,.28)">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--forest)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v5M14 11v5"/></svg>
+                <span id="outBin" class="display text-[15px] font-semibold" style="color:var(--forest)">—</span>
+              </div>
+            </div>
+            <div class="relative w-[144px] h-[144px] mx-auto">
+              <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
+                <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0E3B2C"/><stop offset="100%" stop-color="#34D399"/></linearGradient></defs>
+                <circle class="ring-track" cx="60" cy="60" r="54" fill="none" stroke-width="9"/>
+                <circle id="ringValue" class="ring-value" cx="60" cy="60" r="54" fill="none" stroke-width="9"/>
+              </svg>
+              <div class="absolute inset-0 grid place-items-center text-center">
+                <div>
+                  <div id="outConfidence" class="display text-[21px] font-bold tabular-nums" style="color:var(--ink)">—</div>
+                  <div class="text-[10px] font-bold tracking-[.16em] uppercase" style="color:var(--muted)">Confidence</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hairline my-7"></div>
+          <div class="eyebrow">Prediction Breakdown</div>
+          <div id="breakdown" class="mt-4 space-y-4"></div>
+          <div class="mt-7 flex gap-2.5">
+            <button data-again class="btn btn-primary !py-3">Analyze another image</button>
+            <button data-remove class="btn btn-ghost !py-3">Clear</button>
+          </div>
+        </div>
+
+        <!-- STATE 5 — ERROR -->
+        <div id="stateError" class="state">
+          <div class="px-6 py-14 text-center">
+            <div class="mx-auto w-14 h-14 rounded-2xl grid place-items-center" style="background:rgba(200,60,40,.10);color:#b3452f">
+              <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 8v5"/><circle cx="12" cy="16.5" r=".8" fill="currentColor"/><path d="M10.3 3.9 2.6 17.4A1.8 1.8 0 0 0 4.2 20h15.6a1.8 1.8 0 0 0 1.6-2.6L13.7 3.9a1.8 1.8 0 0 0-3.4 0Z"/></svg>
+            </div>
+            <h3 class="display mt-5 text-[20px] font-semibold" style="color:var(--ink)">Analysis unavailable</h3>
+            <p id="errorMessage" class="mt-2 mx-auto max-w-md text-[14.5px]" style="color:var(--muted)"></p>
+            <div class="mt-7 flex gap-2.5 justify-center">
+              <button data-retry class="btn btn-primary !py-3">Try again</button>
+              <button data-remove class="btn btn-ghost !py-3">Choose another image</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: disposal reference -->
+      <div class="card reveal-scale p-7" data-delay="120">
+        <div class="eyebrow">Disposal Recommendations</div>
+        <h3 class="display mt-2 text-[21px] font-semibold" style="color:var(--ink)">Where each category goes</h3>
+        <div class="mt-5 space-y-0">
+          <div class="flex items-center justify-between gap-3 py-2.5 border-b" style="border-color:var(--line)"><span class="text-[14.5px] font-medium">Cardboard</span><span class="chip">Recyclable</span></div>
+          <div class="flex items-center justify-between gap-3 py-2.5 border-b" style="border-color:var(--line)"><span class="text-[14.5px] font-medium">Food Organics</span><span class="chip compost">Compost</span></div>
+          <div class="flex items-center justify-between gap-3 py-2.5 border-b" style="border-color:var(--line)"><span class="text-[14.5px] font-medium">Glass</span><span class="chip">Recyclable</span></div>
+          <div class="flex items-center justify-between gap-3 py-2.5 border-b" style="border-color:var(--line)"><span class="text-[14.5px] font-medium">Metal</span><span class="chip">Recyclable</span></div>
+          <div class="flex items-center justify-between gap-3 py-2.5 border-b" style="border-color:var(--line)"><span class="text-[14.5px] font-medium">Miscellaneous Trash</span><span class="chip landfill">Landfill</span></div>
+          <div class="flex items-center justify-between gap-3 py-2.5 border-b" style="border-color:var(--line)"><span class="text-[14.5px] font-medium">Paper</span><span class="chip">Recyclable</span></div>
+          <div class="flex items-center justify-between gap-3 py-2.5 border-b" style="border-color:var(--line)"><span class="text-[14.5px] font-medium">Plastic</span><span class="chip">Recyclable</span></div>
+          <div class="flex items-center justify-between gap-3 py-2.5 border-b" style="border-color:var(--line)"><span class="text-[14.5px] font-medium">Textile Trash</span><span class="chip landfill">Landfill / Textile Drop-off</span></div>
+          <div class="flex items-center justify-between gap-3 py-2.5"><span class="text-[14.5px] font-medium">Vegetation</span><span class="chip compost">Compost</span></div>
+        </div>
+        <p class="mt-5 text-[12.5px] leading-relaxed" style="color:var(--muted)">Disposal recommendations may vary according to local recycling guidelines.</p>
+        <div class="hairline my-5"></div>
+        <div class="flex items-start gap-2.5">
+          <i class="pulse-dot mt-2"></i>
+          <p id="apiHint" class="text-[12px] leading-relaxed break-words" style="color:var(--muted)"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= HOW IT WORKS ======================= -->
+<section id="how" class="py-24 md:py-32">
+  <div class="wrap">
+    <div class="max-w-2xl reveal">
+      <div class="eyebrow">How It Works</div>
+      <h2 class="mt-3 text-[34px] md:text-[46px] font-bold" style="color:var(--ink)">Three steps to a smarter bin</h2>
+    </div>
+
+    <div class="relative mt-14">
+      <div class="step-line hidden md:block"><i></i></div>
+      <div class="grid md:grid-cols-3 gap-6 md:gap-8">
+        <div class="reveal" data-stagger-index="0">
+          <div class="relative z-10 w-[52px] h-[52px] rounded-2xl grid place-items-center text-white" style="background:linear-gradient(140deg,var(--forest),#0f6b4e);box-shadow:0 16px 32px -18px rgba(14,59,44,.9)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          </div>
+          <div class="step-num mt-6">01 — Upload</div>
+          <h3 class="display mt-2 text-[20px] font-semibold" style="color:var(--ink)">Add your image</h3>
+          <p class="mt-2 text-[15px]" style="color:var(--ink-2)">Upload or capture an image of your waste.</p>
+        </div>
+        <div class="reveal" data-stagger-index="1">
+          <div class="relative z-10 w-[52px] h-[52px] rounded-2xl grid place-items-center text-white" style="background:linear-gradient(140deg,#0f6b4e,var(--emerald));box-shadow:0 16px 32px -18px rgba(16,185,129,.8)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h6v6H9z"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+          </div>
+          <div class="step-num mt-6">02 — AI Detection</div>
+          <h3 class="display mt-2 text-[20px] font-semibold" style="color:var(--ink)">The model looks</h3>
+          <p class="mt-2 text-[15px]" style="color:var(--ink-2)">MobileNetV2 analyzes the image and identifies the waste category.</p>
+        </div>
+        <div class="reveal" data-stagger-index="2">
+          <div class="relative z-10 w-[52px] h-[52px] rounded-2xl grid place-items-center text-white" style="background:linear-gradient(140deg,var(--emerald),#0f6b4e);box-shadow:0 16px 32px -18px rgba(16,185,129,.8)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <div class="step-num mt-6">03 — Sort Smarter</div>
+          <h3 class="display mt-2 text-[20px] font-semibold" style="color:var(--ink)">Act on the answer</h3>
+          <p class="mt-2 text-[15px]" style="color:var(--ink-2)">Receive the predicted category and recommended disposal method.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= WASTE GUIDE ======================= -->
+<section id="guide" class="relative py-24 md:py-32 overflow-hidden">
+  <div class="absolute inset-0 -z-10" style="background:linear-gradient(180deg,transparent,var(--bg-2) 25%,var(--bg-2) 75%,transparent)"></div>
+  <div class="wrap">
+    <div class="max-w-2xl reveal">
+      <div class="eyebrow">Waste Guide</div>
+      <h2 class="mt-3 text-[34px] md:text-[46px] font-bold" style="color:var(--ink)">Know Your Waste</h2>
+      <p class="lede mt-4">The nine categories the model is trained to recognise, and where each one belongs.</p>
+    </div>
+
+    <div class="mt-14 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- 1 -->
+      <div class="card guide-card relative overflow-hidden p-6 reveal" data-stagger-index="0">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-4 9 4v10l-9 4-9-4V8Z"/><path d="M3 8l9 4 9-4M12 12v10"/></svg></div>
+        <h3 class="display mt-4 text-[18px] font-semibold" style="color:var(--ink)">Cardboard</h3>
+        <p class="mt-1.5 text-[14.5px]" style="color:var(--ink-2)">Boxes, corrugated sheets and packaging cartons. Flatten and keep dry.</p>
+        <div class="mt-4"><span class="chip">Recyclable</span></div>
+      </div>
+      <!-- 2 -->
+      <div class="card guide-card relative overflow-hidden p-6 reveal" data-stagger-index="1">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 0 16 0"/><path d="M12 5c2.5 0 4 1.6 4 4H8c0-2.4 1.5-4 4-4Z"/><path d="M12 2v3"/></svg></div>
+        <h3 class="display mt-4 text-[18px] font-semibold" style="color:var(--ink)">Food Organics</h3>
+        <p class="mt-1.5 text-[14.5px]" style="color:var(--ink-2)">Leftovers, peels and food scraps that break down naturally.</p>
+        <div class="mt-4"><span class="chip compost">Compost</span></div>
+      </div>
+      <!-- 3 -->
+      <div class="card guide-card relative overflow-hidden p-6 reveal" data-stagger-index="2">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l-1 7a4 4 0 0 1-6 0L8 3Z"/><path d="M12 14v7M9 21h6"/></svg></div>
+        <h3 class="display mt-4 text-[18px] font-semibold" style="color:var(--ink)">Glass</h3>
+        <p class="mt-1.5 text-[14.5px]" style="color:var(--ink-2)">Bottles and jars. Rinse before recycling; handle broken glass safely.</p>
+        <div class="mt-4"><span class="chip">Recyclable</span></div>
+      </div>
+      <!-- 4 -->
+      <div class="card guide-card relative overflow-hidden p-6 reveal" data-stagger-index="3">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="6" ry="2.5"/><path d="M6 5.5v13c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-13"/><path d="M6 12c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5"/></svg></div>
+        <h3 class="display mt-4 text-[18px] font-semibold" style="color:var(--ink)">Metal</h3>
+        <p class="mt-1.5 text-[14.5px]" style="color:var(--ink-2)">Cans, foil and tins. Aluminium and steel are endlessly recyclable.</p>
+        <div class="mt-4"><span class="chip">Recyclable</span></div>
+      </div>
+      <!-- 5 -->
+      <div class="card guide-card relative overflow-hidden p-6 reveal" data-stagger-index="4">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v5M14 11v5"/></svg></div>
+        <h3 class="display mt-4 text-[18px] font-semibold" style="color:var(--ink)">Miscellaneous Trash</h3>
+        <p class="mt-1.5 text-[14.5px]" style="color:var(--ink-2)">Mixed or contaminated items that no standard stream accepts.</p>
+        <div class="mt-4"><span class="chip landfill">Landfill</span></div>
+      </div>
+      <!-- 6 -->
+      <div class="card guide-card relative overflow-hidden p-6 reveal" data-stagger-index="5">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg></div>
+        <h3 class="display mt-4 text-[18px] font-semibold" style="color:var(--ink)">Paper</h3>
+        <p class="mt-1.5 text-[14.5px]" style="color:var(--ink-2)">Newspaper, office paper and envelopes free of grease or wax.</p>
+        <div class="mt-4"><span class="chip">Recyclable</span></div>
+      </div>
+      <!-- 7 -->
+      <div class="card guide-card relative overflow-hidden p-6 reveal" data-stagger-index="6">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4v3l2 2v13a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V7l2-2V2Z"/><path d="M8 12h8"/></svg></div>
+        <h3 class="display mt-4 text-[18px] font-semibold" style="color:var(--ink)">Plastic</h3>
+        <p class="mt-1.5 text-[14.5px]" style="color:var(--ink-2)">Bottles, containers and film. Empty, rinse and check local codes.</p>
+        <div class="mt-4"><span class="chip">Recyclable</span></div>
+      </div>
+      <!-- 8 -->
+      <div class="card guide-card relative overflow-hidden p-6 reveal" data-stagger-index="7">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 4 6l2 5 2-1v11h8V10l2 1 2-5-5-3a3 3 0 0 1-6 0Z"/></svg></div>
+        <h3 class="display mt-4 text-[18px] font-semibold" style="color:var(--ink)">Textile Trash</h3>
+        <p class="mt-1.5 text-[14.5px]" style="color:var(--ink-2)">Worn fabric, rags and clothing offcuts beyond reuse.</p>
+        <div class="mt-4"><span class="chip landfill">Landfill / Textile Drop-off</span></div>
+      </div>
+      <!-- 9 -->
+      <div class="card guide-card relative overflow-hidden p-6 reveal" data-stagger-index="8">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c0-7 4-11 9-11 0 6-4 10-9 11Z"/><path d="M12 21C7 20 3 16 3 10c4 0 7 2 8.5 5.5"/></svg></div>
+        <h3 class="display mt-4 text-[18px] font-semibold" style="color:var(--ink)">Vegetation</h3>
+        <p class="mt-1.5 text-[14.5px]" style="color:var(--ink-2)">Garden clippings, leaves and plant matter ready for green waste.</p>
+        <div class="mt-4"><span class="chip compost">Compost</span></div>
+      </div>
+    </div>
+    <p class="mt-8 text-[12.5px] reveal" style="color:var(--muted)">Disposal recommendations may vary according to local recycling guidelines.</p>
+  </div>
+</section>
+
+<!-- ======================= TECHNOLOGY ======================= -->
+<section id="technology" class="py-24 md:py-32">
+  <div class="wrap">
+    <div class="max-w-2xl reveal">
+      <div class="eyebrow">Technology</div>
+      <h2 class="mt-3 text-[34px] md:text-[46px] font-bold" style="color:var(--ink)">The Intelligence Behind EcoSort AI</h2>
+      <p class="lede mt-4">A transfer-learning pipeline built for real-world waste imagery, from augmentation through to fine-tuning.</p>
+    </div>
+
+    <div class="mt-14 grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div class="card p-7 reveal lg:col-span-2" data-stagger-index="0">
+        <div class="eyebrow">Architecture</div>
+        <h3 class="display mt-2 text-[22px] font-semibold" style="color:var(--ink)">MobileNetV2</h3>
+        <p class="mt-2 text-[15px]" style="color:var(--ink-2)">Transfer learning architecture used for efficient image classification.</p>
+        <div class="mt-6 grid grid-cols-3 gap-3">
+          <div class="rounded-2xl p-4" style="background:var(--bg-2)"><div class="display text-[17px] font-bold" style="color:var(--forest)">224 × 224</div><div class="text-[11px] font-semibold tracking-[.1em] uppercase mt-1" style="color:var(--muted)">Input</div></div>
+          <div class="rounded-2xl p-4" style="background:var(--bg-2)"><div class="display text-[17px] font-bold" style="color:var(--forest)">9</div><div class="text-[11px] font-semibold tracking-[.1em] uppercase mt-1" style="color:var(--muted)">Output classes</div></div>
+          <div class="rounded-2xl p-4" style="background:var(--bg-2)"><div class="display text-[17px] font-bold" style="color:var(--emerald)">79.79%</div><div class="text-[11px] font-semibold tracking-[.1em] uppercase mt-1" style="color:var(--muted)">Test accuracy</div></div>
+        </div>
+      </div>
+      <div class="card p-7 reveal" data-stagger-index="1">
+        <div class="eyebrow">Dataset</div>
+        <h3 class="display mt-2 text-[20px] font-semibold" style="color:var(--ink)">RealWaste Dataset</h3>
+        <p class="mt-2 text-[15px]" style="color:var(--ink-2)">4,752 real-world waste images across 9 categories.</p>
+      </div>
+      <div class="card p-7 reveal" data-stagger-index="2">
+        <div class="eyebrow">Preprocessing</div>
+        <h3 class="display mt-2 text-[20px] font-semibold" style="color:var(--ink)">Data Augmentation</h3>
+        <p class="mt-2 text-[15px]" style="color:var(--ink-2)">Horizontal flipping, rotation, zoom and contrast augmentation.</p>
+      </div>
+      <div class="card p-7 reveal" data-stagger-index="3">
+        <div class="eyebrow">Training</div>
+        <h3 class="display mt-2 text-[20px] font-semibold" style="color:var(--ink)">Class Balancing</h3>
+        <p class="mt-2 text-[15px]" style="color:var(--ink-2)">Class weights were used to handle differences in category distribution.</p>
+      </div>
+      <div class="card p-7 reveal" data-stagger-index="4">
+        <div class="eyebrow">Optimisation</div>
+        <h3 class="display mt-2 text-[20px] font-semibold" style="color:var(--ink)">Fine-Tuning</h3>
+        <p class="mt-2 text-[15px]" style="color:var(--ink-2)">The later layers of MobileNetV2 were fine-tuned for the waste classification task.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= MODEL COMPARISON ======================= -->
+<section class="relative py-24 md:py-32 overflow-hidden">
+  <div class="absolute inset-0 -z-10" style="background:linear-gradient(180deg,transparent,var(--bg-2) 25%,var(--bg-2) 75%,transparent)"></div>
+  <div class="wrap grid lg:grid-cols-[.85fr_1.15fr] gap-12 items-center">
+    <div class="reveal">
+      <div class="eyebrow">Model Comparison</div>
+      <h2 class="mt-3 text-[32px] md:text-[42px] font-bold" style="color:var(--ink)">Transfer learning, measured</h2>
+      <div class="mt-7 inline-flex items-baseline gap-2 px-5 py-3.5 rounded-2xl" style="background:linear-gradient(120deg,var(--forest),#0f6b4e);box-shadow:var(--shadow-md)">
+        <span class="display text-[30px] font-bold text-white tabular-nums">+43.54</span>
+        <span class="text-[12.5px] font-semibold tracking-[.1em] uppercase" style="color:var(--emerald-2)">percentage points</span>
+      </div>
+      <p class="lede mt-6 text-[15.5px]">Transfer learning significantly improved classification performance compared with the CNN trained from scratch.</p>
+    </div>
+
+    <div class="card reveal-scale p-7 md:p-9">
+      <div class="space-y-8">
+        <div>
+          <div class="flex items-baseline justify-between">
+            <span class="display text-[16px] font-semibold" style="color:var(--ink)">Baseline CNN</span>
+            <span class="display text-[24px] font-bold tabular-nums" style="color:var(--ink-2)"><span data-count="36.25" data-decimals="2" data-suffix="%">0</span></span>
+          </div>
+          <div class="bar-track mt-3 !h-[14px]"><div class="bar-fill" data-bar="36.25" style="background:linear-gradient(90deg,#5b6b64,#8d9c95)"></div></div>
+        </div>
+        <div>
+          <div class="flex items-baseline justify-between">
+            <span class="display text-[16px] font-semibold" style="color:var(--ink)">MobileNetV2</span>
+            <span class="display text-[24px] font-bold tabular-nums" style="color:var(--emerald)"><span data-count="79.79" data-decimals="2" data-suffix="%">0</span></span>
+          </div>
+          <div class="bar-track mt-3 !h-[14px]"><div class="bar-fill" data-bar="79.79"></div></div>
+        </div>
+      </div>
+      <div class="hairline my-7"></div>
+      <p class="text-[12.5px]" style="color:var(--muted)">Accuracy reported on the held-out test split of the RealWaste dataset.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= DATASET ======================= -->
+<section class="py-24 md:py-32">
+  <div class="wrap">
+    <div class="grid lg:grid-cols-[.9fr_1.1fr] gap-12 items-center">
+      <div class="reveal">
+        <div class="eyebrow">Dataset</div>
+        <h2 class="mt-3 text-[32px] md:text-[42px] font-bold" style="color:var(--ink)">Trained on Real-World Waste</h2>
+        <div class="mt-8 flex gap-4">
+          <div class="card p-5 flex-1 text-center">
+            <div class="display text-[28px] font-bold tabular-nums" style="color:var(--forest)"><span data-count="4752" data-group>0</span></div>
+            <div class="text-[11.5px] font-semibold tracking-[.12em] uppercase mt-1" style="color:var(--muted)">Images</div>
+          </div>
+          <div class="card p-5 flex-1 text-center">
+            <div class="display text-[28px] font-bold tabular-nums" style="color:var(--forest)"><span data-count="9">0</span></div>
+            <div class="text-[11.5px] font-semibold tracking-[.12em] uppercase mt-1" style="color:var(--muted)">Categories</div>
+          </div>
+        </div>
+        <a class="btn btn-primary mt-8" href="https://www.kaggle.com/datasets/joebeachcapital/realwaste" target="_blank" rel="noopener">View RealWaste Dataset <span class="arrow">→</span></a>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div class="card p-4 reveal-scale text-center" data-stagger-index="0"><span class="text-[14px] font-semibold">Cardboard</span></div>
+        <div class="card p-4 reveal-scale text-center" data-stagger-index="1"><span class="text-[14px] font-semibold">Food Organics</span></div>
+        <div class="card p-4 reveal-scale text-center" data-stagger-index="2"><span class="text-[14px] font-semibold">Glass</span></div>
+        <div class="card p-4 reveal-scale text-center" data-stagger-index="3"><span class="text-[14px] font-semibold">Metal</span></div>
+        <div class="card p-4 reveal-scale text-center" data-stagger-index="4"><span class="text-[14px] font-semibold">Misc. Trash</span></div>
+        <div class="card p-4 reveal-scale text-center" data-stagger-index="5"><span class="text-[14px] font-semibold">Paper</span></div>
+        <div class="card p-4 reveal-scale text-center" data-stagger-index="6"><span class="text-[14px] font-semibold">Plastic</span></div>
+        <div class="card p-4 reveal-scale text-center" data-stagger-index="7"><span class="text-[14px] font-semibold">Textile Trash</span></div>
+        <div class="card p-4 reveal-scale text-center" data-stagger-index="8"><span class="text-[14px] font-semibold">Vegetation</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ABOUT ======================= -->
+<section id="about" class="relative py-24 md:py-32 overflow-hidden">
+  <div class="absolute inset-0 -z-10" style="background:linear-gradient(180deg,transparent,var(--bg-2) 30%,var(--bg-2) 70%,transparent)"></div>
+  <div class="wrap max-w-3xl text-center reveal">
+    <div class="eyebrow">About</div>
+    <h2 class="mt-3 text-[34px] md:text-[46px] font-bold" style="color:var(--ink)">Technology for a Cleaner Future</h2>
+    <p class="lede mt-6 mx-auto text-center text-[17px]">EcoSort AI demonstrates how computer vision and deep learning can support smarter waste segregation and responsible disposal.</p>
+    <div class="mt-9 flex flex-wrap gap-2.5 justify-center">
+      <span class="chip !text-[12px] !py-2 !px-4">AI</span>
+      <span class="chip !text-[12px] !py-2 !px-4">Computer Vision</span>
+      <span class="chip !text-[12px] !py-2 !px-4">Deep Learning</span>
+      <span class="chip !text-[12px] !py-2 !px-4">Smart Recycling</span>
+      <span class="chip !text-[12px] !py-2 !px-4">Sustainability</span>
+    </div>
+    <a href="#detector" class="btn btn-primary mt-10">Try the AI Detector <span class="arrow">→</span></a>
+  </div>
+</section>
+
+<!-- ======================= FOOTER ======================= -->
+<footer class="footer relative overflow-hidden pt-16 pb-9">
+  <div class="footer-glow"></div>
+  <div class="wrap relative">
+    <div class="grid md:grid-cols-[1.2fr_1fr] gap-10">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="grid place-items-center w-9 h-9 rounded-xl text-white text-[17px]" style="background:linear-gradient(140deg,var(--emerald),#0f6b4e)">♻</span>
+          <span class="display text-[19px] font-bold text-white">EcoSort <span style="color:var(--emerald-2)">AI</span></span>
+        </div>
+        <p class="display mt-4 text-[20px] font-semibold text-white/90">Smarter sorting. Cleaner future.</p>
+        <p class="mt-3 text-[14px] max-w-md">Waste image classification with a MobileNetV2 model trained on the RealWaste dataset across 9 categories.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-6">
+        <div>
+          <div class="text-[11px] font-bold tracking-[.16em] uppercase text-white/50">Navigate</div>
+          <ul class="mt-4 space-y-2.5 text-[14.5px]">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#detector">AI Detector</a></li>
+            <li><a href="#how">How It Works</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="text-[11px] font-bold tracking-[.16em] uppercase text-white/50">Explore</div>
+          <ul class="mt-4 space-y-2.5 text-[14.5px]">
+            <li><a href="#guide">Waste Guide</a></li>
+            <li><a href="#technology">Technology</a></li>
+            <li><a href="#about">About</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="mt-12 pt-6 border-t border-white/10 flex flex-wrap gap-3 justify-between text-[12.5px] text-white/50">
+      <span>© 2026 EcoSort AI. Built for research and educational demonstration.</span>
+      <span>Disposal recommendations may vary according to local recycling guidelines.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.moda.app/runtime-libs/gsap-3.15/gsap.min.js"></script>
+<script src="https://cdn.moda.app/runtime-libs/gsap-3.15/ScrollTrigger.min.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/api.js"></script>
+<script src="assets/main.js"></script>
+</body>
+</html>
